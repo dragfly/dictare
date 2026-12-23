@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} — Dictare Docs</title>
+    <meta name="description" content="{{description}}">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg:           #ffffff;
+            --bg-subtle:    #fafafa;
+            --bg-muted:     #f5f5f5;
+            --border:       #e5e5e5;
+            --border-strong:#d4d4d4;
+            --text:         #171717;
+            --text-muted:   #737373;
+            --text-dim:     #a3a3a3;
+            --accent:       #6d5ce6;
+            --accent-light: #ebe8fd;
+            --code-bg:      #f5f3ff;
+            --code-border:  #e5e1f9;
+            --callout-bg:   #f0f9f4;
+            --callout-border: #d1e7dd;
+        }
+
+        [data-theme="dark"] {
+            --bg:            #0a0a0a;
+            --bg-subtle:     #111111;
+            --bg-muted:      #171717;
+            --border:        #262626;
+            --border-strong: #404040;
+            --text:          #ededed;
+            --text-muted:    #a3a3a3;
+            --text-dim:      #525252;
+            --accent:        #8b7cf0;
+            --accent-light:  #1e1a2e;
+            --code-bg:       #1a1625;
+            --code-border:   #2d2640;
+            --callout-bg:    #0f1f17;
+            --callout-border:#1a3a28;
+        }
+
+        html {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        /* ── Nav (identical to home page) ── */
+        nav {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 100;
+        }
+
+        nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo .re { color: var(--accent); }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-right a {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+
+        .nav-right a:hover { color: var(--text); }
+        .nav-right a.active { color: var(--accent); font-weight: 500; }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            padding: 3px 9px;
+            border-radius: 20px;
+        }
+
+        /* ── Theme toggle ── */
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: border-color 0.15s, color 0.15s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .theme-toggle svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .theme-icon { display: none; }
+        [data-mode="light"] .icon-light,
+        [data-mode="dark"] .icon-dark,
+        [data-mode="system"] .icon-system { display: block; }
+
+        /* ── Layout: sidebar outside centered content ── */
+        .doc-layout {
+            display: flex;
+            flex: 1;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* ── Sidebar: hangs to the left of the centered content ── */
+        .sidebar {
+            width: 200px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border);
+            padding: 24px 20px;
+            position: fixed;
+            top: 61px;
+            height: calc(100vh - 61px);
+            overflow-y: auto;
+            /* Position: right edge aligns with left edge of .container */
+            right: calc(50% + 780px / 2);
+            margin-right: 0;
+        }
+
+        .sidebar-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 6px 12px;
+            font-size: 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 2px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar a:hover {
+            background: var(--bg-muted);
+            color: var(--text);
+        }
+
+        .sidebar a.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* ── Right TOC sidebar ── */
+        .toc-sidebar {
+            width: 200px;
+            flex-shrink: 0;
+            padding: 24px 20px;
+            position: fixed;
+            top: 61px;
+            height: calc(100vh - 61px);
+            overflow-y: auto;
+            left: calc(50% + 780px / 2);
+            margin-left: 0;
+        }
+
+        .toc-sidebar .sidebar-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        .toc-sidebar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .toc-sidebar li { margin-bottom: 2px; }
+
+        .toc-sidebar a {
+            display: block;
+            padding: 6px 12px;
+            font-size: 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 2px;
+            transition: color 0.15s;
+        }
+
+        .toc-sidebar a:hover { color: var(--text); }
+
+        .toc-sidebar ul ul {
+            padding-left: 12px;
+        }
+
+        @media (max-width: 1280px) {
+            .toc-sidebar { display: none; }
+        }
+
+        /* ── Mobile sidebar toggle ── */
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* ── Content: fills the centered container ── */
+        .doc-content {
+            flex: 1;
+            min-width: 0;
+            padding: 32px 0 80px;
+        }
+
+        .breadcrumbs {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 24px;
+        }
+
+        .breadcrumbs a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .breadcrumbs a:hover { color: var(--accent); }
+        .breadcrumbs .sep { margin: 0 8px; }
+
+        /* ── Content typography ── */
+        .content h1, .content h2, .content h3, .content h4 {
+            scroll-margin-top: 80px;
+        }
+
+        .content h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .content h2 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin: 40px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 32px 0 12px;
+            color: var(--text);
+        }
+
+        .content h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 24px 0 8px;
+            color: var(--text);
+        }
+
+        .content p {
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .content a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .content a:hover { text-decoration: underline; }
+
+        .content .anchor-link {
+            opacity: 0;
+            font-size: 0.8em;
+            margin-left: 0.3em;
+            text-decoration: none;
+            transition: opacity 0.15s;
+        }
+
+        .content h2:hover .anchor-link,
+        .content h3:hover .anchor-link,
+        .content h4:hover .anchor-link { opacity: 0.5; }
+
+        .content .anchor-link:hover { opacity: 1; }
+
+        .content ul, .content ol {
+            margin: 0 0 16px 24px;
+        }
+
+        .content li {
+            margin-bottom: 6px;
+        }
+
+        .content li > ul, .content li > ol {
+            margin-top: 6px;
+            margin-bottom: 0;
+        }
+
+        .content code {
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+        }
+
+        .content pre {
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        .content pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            border-radius: 0;
+            font-size: 14px;
+        }
+
+        .content blockquote {
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            background: var(--bg-subtle);
+            border-radius: 0 6px 6px 0;
+            color: var(--text-muted);
+        }
+
+        .content blockquote p:last-child { margin-bottom: 0; }
+
+        .content .callout-card {
+            background: var(--callout-bg);
+            border: 1px solid var(--callout-border);
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 24px 0;
+        }
+
+        .content .callout-card p { color: var(--text); }
+        .content .callout-card pre { margin-bottom: 12px; }
+
+        .content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .content th, .content td {
+            text-align: left;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+        }
+
+        .content th {
+            background: var(--bg-muted);
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .content hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 32px 0;
+        }
+
+        .content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        /* ── Docs index styles ── */
+        .docs-index h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .docs-index > p {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 17px;
+        }
+
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        .docs-card {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 16px 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-decoration: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .docs-card:hover {
+            border-color: var(--accent);
+            background: var(--bg-subtle);
+        }
+
+        .docs-card strong {
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .docs-card span {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* ── Footer ── */
+        .doc-footer {
+            padding: 24px 40px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .doc-footer p {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .doc-footer a {
+            font-size: 13px;
+            color: var(--text-dim);
+            text-decoration: none;
+        }
+
+        .doc-footer a:hover { color: var(--text-muted); }
+
+        /* ── Hide sidebar when not enough room (< 1100px) ── */
+        @media (max-width: 1280px) {
+            .sidebar {
+                display: none;
+                position: fixed;
+                top: 61px;
+                left: 0;
+                right: auto;
+                width: 260px;
+                height: calc(100vh - 61px);
+                background: var(--bg);
+                z-index: 99;
+                border-right: 1px solid var(--border);
+                box-shadow: 4px 0 16px rgba(0,0,0,0.1);
+            }
+
+            .sidebar.open { display: block; }
+
+            .sidebar-toggle { display: block; }
+        }
+
+        @media (max-width: 768px) {
+            .doc-content {
+                padding: 24px 0 60px;
+            }
+
+            .doc-footer {
+                padding: 20px;
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+
+            .content h1 { font-size: 26px; }
+            .content h2 { font-size: 20px; }
+
+            .docs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script>
+        (function() {
+            var mode = localStorage.getItem('theme') || 'system';
+            var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-mode', mode);
+        })();
+    </script>
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <a href="/" class="nav-logo">DICTA<span class="re">re</span></a>
+            <div class="nav-right">
+                <a href="/docs/" class="active">Docs</a>
+                <a href="https://github.com/dragfly/dictare">GitHub</a>
+                <span class="badge">Open Source</span>
+                <button class="theme-toggle" onclick="cycleTheme()" aria-label="Toggle theme">
+                    <svg class="theme-icon icon-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    <svg class="theme-icon icon-dark" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="theme-icon icon-system" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </button>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">Menu</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="doc-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-title">Topics</div>
+            {{sidebar}}
+        </aside>
+
+        <main class="doc-content">
+            <div class="breadcrumbs">
+                <a href="/">Dictare</a>
+                <span class="sep">/</span>
+                <a href="/docs/">Docs</a>
+                <span class="sep">/</span>
+                {{title}}
+            </div>
+
+            <div class="content">
+                {{content}}
+            </div>
+        </main>
+
+        <aside class="toc-sidebar" id="toc-sidebar">
+            <div class="sidebar-title">On this page</div>
+            {{toc}}
+        </aside>
+    </div>
+
+    <footer class="doc-footer">
+        <p>&copy; 2026 Dictare. MIT License.</p>
+        <a href="https://github.com/dragfly/dictare">View on GitHub</a> · <a href="https://dragfly.dev">Dragfly</a>
+    </footer>
+
+    <script>
+        function cycleTheme() {
+            var modes = ['light', 'dark', 'system'];
+            var current = document.documentElement.getAttribute('data-mode') || 'system';
+            var next = modes[(modes.indexOf(current) + 1) % modes.length];
+            localStorage.setItem('theme', next);
+            document.documentElement.setAttribute('data-mode', next);
+            var dark = next === 'dark' || (next === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        }
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+            if ((localStorage.getItem('theme') || 'system') === 'system') {
+                document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            }
+        });
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Close sidebar when clicking a link (mobile)
+        document.querySelectorAll('.sidebar a').forEach(function(a) {
+            a.addEventListener('click', function() {
+                document.getElementById('sidebar').classList.remove('open');
+            });
+        });
+    </script>
+
+</body>
+</html>

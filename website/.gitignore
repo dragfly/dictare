@@ -1,0 +1,5 @@
+!docs/
+docs/*
+!docs/template.html
+!docs/pages/
+!docs/pages/*.md
