@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0rc3] - 2026-12-23
+
+### Security
+- Require patched versions of certifi, AnyIO and Pillow for both locked and
+  source installs. Update the Apple Silicon MLX extra to PyTorch 2.13.0.
+- Update the settings UI development server to Vite 7.3.8.
+
+### Fixed
+- Start PulseAudio for PortAudio on Linux CI and include HTTPX in the
+  development dependencies used by OpenVIP tests.
+
 ## [0.7.0rc2] - 2026-08-01
 
 ### Changed

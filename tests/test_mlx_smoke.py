@@ -2,7 +2,7 @@
 
 These run only where the `mlx` extra is installed (CI job "auto: test macOS +
 mlx" on an arm64 runner). They are the real coverage the ubuntu/`.[dev]` CI
-cannot give: they catch ABI breaks (e.g. numpy 2.x against torch 2.0.1) and
+cannot give: they catch ABI breaks between NumPy and PyTorch, and
 version skew in the mlx family before a dependency bump lands.
 
 The whole module skips cleanly when mlx is not importable, so it is a no-op on
@@ -23,9 +23,7 @@ mlx_whisper = pytest.importorskip("mlx_whisper")
 def test_mlx_stack_imports() -> None:
     """The frozen mlx set must import together.
 
-    This is the cheap, high-value check: importing torch fails outright if the
-    numpy ABI it was built against is gone (the exact failure a numpy 1.x -> 2.x
-    bump would cause while torch stays pinned at 2.0.1).
+    Check the pinned packages together before running transcription.
     """
     import mlx.core  # noqa: F401
     import mlx_audio  # noqa: F401
