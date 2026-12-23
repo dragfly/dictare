@@ -11,6 +11,9 @@ concurrency:
   group: ci-macos-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 jobs:
   test-macos:
     runs-on: macos-latest

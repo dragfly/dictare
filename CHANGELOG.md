@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0rc4] - 2026-12-23
+
+### Security
+- Update urllib3, fsspec, msgpack, protobuf, filelock and Starlette. Require the
+  patched versions in source installs as well as in the lockfile.
+- Create Linux tray icon files atomically. Keep validation and engine exception
+  details out of OpenVIP HTTP responses.
+- Default test and release workflows to read-only repository access. Preserve
+  the specific permissions required for trusted publishing and GitHub releases.
+
+### CI
+- Check the lockfile and run the Linux test suite with frozen dependencies in
+  addition to testing an installation from the package metadata.
+
 ## [0.7.0rc3] - 2026-12-23
 
 ### Security

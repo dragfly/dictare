@@ -16,6 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from dictare.core.http_server import OpenVIPServer
+from dictare.core.openvip_validator import OpenVIPValidationError
 
 # =============================================================================
 # Fixtures — TestClient for fast in-process testing
@@ -103,6 +104,7 @@ class TestControlRouting:
         )
         r = client.post("/openvip/control", json={"command": "stt.start"})
         assert r.status_code == 500
+        assert "boom" not in r.text
 
 # =============================================================================
 # Speech — internal behavior
@@ -143,6 +145,26 @@ class TestSpeechInternal:
             "text": "hello",
         })
         assert r.status_code == 500
+        assert "TTS fail" not in r.text
+
+
+@pytest.mark.internal
+@pytest.mark.parametrize("route", ["/openvip/speech", "/openvip/agents/test/messages"])
+def test_validator_details_never_reach_clients(route, server, client, monkeypatch):
+    with server.agent_queues_lock:
+        server.agent_queues["test"] = asyncio.Queue()
+    monkeypatch.setattr(
+        "dictare.core.http_routes_openvip.validate_message",
+        MagicMock(side_effect=OpenVIPValidationError("internal diagnostic")),
+    )
+    response = client.post(route, json={"text": "private input"})
+    assert response.status_code == 400
+    assert response.json()["code"] == "INVALID_FORMAT"
+    assert "openvip" in response.json()["error"]
+    assert "internal diagnostic" not in response.text
+    assert "private input" not in response.text
+    assert server.agent_queues["test"].empty()
+
 
 # =============================================================================
 # PUT Message (thread-safe delivery)

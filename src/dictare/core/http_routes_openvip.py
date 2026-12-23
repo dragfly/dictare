@@ -15,7 +15,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sse_starlette.sse import EventSourceResponse
 
-from dictare.core.openvip_validator import OpenVIPValidationError, validate_message
+from dictare.core.openvip_validator import (
+    OpenVIPValidationError,
+    validate_message,
+    validation_summary,
+)
 
 if TYPE_CHECKING:
     from dictare.core.http_server import OpenVIPServer
@@ -118,10 +122,10 @@ def register_openvip_routes(app: FastAPI, server: OpenVIPServer) -> None:
             )
         try:
             validate_message(body)
-        except OpenVIPValidationError as exc:
+        except OpenVIPValidationError:
             return JSONResponse(
                 status_code=400,
-                content={"openvip": "1.0", "error": str(exc), "code": "INVALID_FORMAT"},
+                content={"openvip": "1.0", "error": validation_summary(body), "code": "INVALID_FORMAT"},
             )
         queue.put_nowait(body)
         return {"openvip": "1.0", "status": "ok"}
@@ -138,10 +142,10 @@ def register_openvip_routes(app: FastAPI, server: OpenVIPServer) -> None:
             )
         try:
             validate_message(body)
-        except OpenVIPValidationError as exc:
+        except OpenVIPValidationError:
             return JSONResponse(
                 status_code=400,
-                content={"openvip": "1.0", "error": str(exc), "code": "INVALID_FORMAT"},
+                content={"openvip": "1.0", "error": validation_summary(body), "code": "INVALID_FORMAT"},
             )
         try:
             result = await asyncio.to_thread(
@@ -155,10 +159,11 @@ def register_openvip_routes(app: FastAPI, server: OpenVIPServer) -> None:
             return result
         except HTTPException:
             raise
-        except ValueError as e:
-            raise HTTPException(status_code=409, detail=str(e))
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+        except ValueError:
+            raise HTTPException(status_code=409, detail="Speech engine conflict") from None
+        except Exception:
+            logger.error("OpenVIP speech request failed")
+            raise HTTPException(status_code=500, detail="Speech request failed") from None
 
     @app.post("/openvip/speech/stop")
     async def speech_stop():
@@ -276,8 +281,9 @@ def register_openvip_routes(app: FastAPI, server: OpenVIPServer) -> None:
                 return result
 
             return {"openvip": "1.0", "status": "error", "error": f"Unknown command: {command}"}
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
+        except Exception:
+            logger.error("OpenVIP control command failed")
+            raise HTTPException(status_code=500, detail="Control command failed") from None
 
     @app.get("/openvip/openapi.json")
     async def openvip_spec():

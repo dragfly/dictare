@@ -3,6 +3,9 @@ name: "0 - release: publish"
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   # ── Gate: extract version, detect pre-release, check duplicates ──
   prepare:
