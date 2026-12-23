@@ -31,8 +31,8 @@ importers:
         version: 6.0.2
     devDependencies:
       '@sveltejs/adapter-static':
-        specifier: ^3.0.0
-        version: 3.0.10(@sveltejs/kit@2.52.0(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.51.2)(vite@7.3.8(jiti@1.21.7)))(svelte@5.51.2)(typescript@5.9.3)(vite@7.3.8(jiti@1.21.7)))
+        specifier: ^3.0.11
+        version: 3.0.11(@sveltejs/kit@2.52.0(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.51.2)(vite@7.3.8(jiti@1.21.7)))(svelte@5.51.2)(typescript@5.9.3)(vite@7.3.8(jiti@1.21.7)))
       '@sveltejs/kit':
         specifier: ^2.50.1
         version: 2.52.0(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.51.2)(vite@7.3.8(jiti@1.21.7)))(svelte@5.51.2)(typescript@5.9.3)(vite@7.3.8(jiti@1.21.7))
@@ -471,8 +471,8 @@ packages:
     peerDependencies:
       acorn: ^8.9.0
 
-  '@sveltejs/adapter-static@3.0.10':
-    resolution: {integrity: sha512-7D9lYFWJmB7zxZyTE/qxjksvMqzMuYrrsyh1f4AlZqeZeACPRySjbC3aFiY55wb1tWUaKOQG9PVbm74JcN2Iew==}
+  '@sveltejs/adapter-static@3.0.11':
+    resolution: {integrity: sha512-DyX1bWx9uiPxzq7Mr+jnxqY+w3UhE3pYy5D1LcfdS++2KZTHSZBD60BoP44LjVgtGILfeOQCF8ESqzmLVrz4Ng==}
     peerDependencies:
       '@sveltejs/kit': ^2.0.0
 
@@ -736,6 +736,7 @@ packages:
 
   lucide-svelte@0.563.0:
     resolution: {integrity: sha512-pjZKw7TpQcamfQrx7YdbOHgmrcNeKiGGMD0tKZQaVktwSsbqw28CsKc2Q97ttwjytiCWkJyOa8ij2Q+Og0nPfQ==}
+    deprecated: Package deprecated. Please use @lucide/svelte instead.
     peerDependencies:
       svelte: ^3 || ^4 || ^5.0.0-next.42
 
@@ -1344,7 +1345,7 @@ snapshots:
     dependencies:
       acorn: 8.15.0
 
-  '@sveltejs/adapter-static@3.0.10(@sveltejs/kit@2.52.0(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.51.2)(vite@7.3.8(jiti@1.21.7)))(svelte@5.51.2)(typescript@5.9.3)(vite@7.3.8(jiti@1.21.7)))':
+  '@sveltejs/adapter-static@3.0.11(@sveltejs/kit@2.52.0(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.51.2)(vite@7.3.8(jiti@1.21.7)))(svelte@5.51.2)(typescript@5.9.3)(vite@7.3.8(jiti@1.21.7)))':
     dependencies:
       '@sveltejs/kit': 2.52.0(@sveltejs/vite-plugin-svelte@6.2.4(svelte@5.51.2)(vite@7.3.8(jiti@1.21.7)))(svelte@5.51.2)(typescript@5.9.3)(vite@7.3.8(jiti@1.21.7))
 
