@@ -8,8 +8,7 @@ dynamic = ["version"]
 description = "Voice-first control for AI coding agents"
 readme = "README.md"
 license = "MIT"
-# Pinned to <3.12 because mlx-whisper pulls in torch==2.0.1 which only has cp311 wheels.
-# To support Python 3.12+, upgrade torch to >=2.1 in the mlx extra first.
+# Keep the tested 3.11 runtime across desktop packages and MLX.
 requires-python = ">=3.11,<3.12"
 authors = [
     { name = "dragfly" }
@@ -43,11 +42,14 @@ dependencies = [
     "hidapi>=0.14.0; sys_platform == 'darwin'",  # hidapi for device profiles (bundles native lib)
     # System tray (cross-platform, ~13MB total)
     "pystray>=0.19.0",
-    "Pillow>=10.0.0",
+    "Pillow>=13.0.0",
     # Structured JSON logging (standard Python approach)
     "python-json-logger>=2.0.0",
     # FastAPI HTTP server for OpenVIP protocol
     "fastapi>=0.115.0",
+    # Minimum patched versions for installations that do not consume uv.lock.
+    "anyio>=4.14.2",
+    "certifi>=2026.10.18",
     "uvicorn>=0.32.0",
     "sse-starlette>=2.0.0",
     # OpenVIP client SDK
@@ -62,6 +64,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "httpx>=0.27",  # OpenVIP HTTP and SSE integration tests
     "pytest>=8.0.0",
     "pytest-cov>=4.0.0",
     "pytest-xdist>=3.5.0",
@@ -91,7 +94,7 @@ mlx = [
     "scipy==1.16.3",
     "numba==0.61.0",
     "numpy==1.26.4",
-    "torch==2.0.1",
+    "torch==2.13.0",
     "soundfile>=0.12.0",  # Required for TTS audio output
 ]
 
