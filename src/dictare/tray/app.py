@@ -84,9 +84,16 @@ def _patch_pystray_appindicator() -> None:
 
         def _update_fs_icon_png(self: _gtk.GtkIcon) -> None:
             """Update icon file with .png extension."""
-            self._icon_path = tempfile.mktemp(suffix=".png")
-            with open(self._icon_path, "wb") as f:
-                self.icon.save(f, "PNG")
+            # GTK owns the path after a successful save and removes it on
+            # the next update or shutdown. Never reopen it by name to write.
+            icon_file = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+            self._icon_path = icon_file.name
+            try:
+                with icon_file:
+                    self.icon.save(icon_file, "PNG")
+            except Exception:
+                self._remove_fs_icon()
+                raise
             self._icon_valid = True
 
         _gtk.GtkIcon._update_fs_icon = _update_fs_icon_png

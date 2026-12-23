@@ -24,6 +24,9 @@ on:
       - "tests/test_mlx_smoke.py"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test-macos-mlx:
     runs-on: macos-latest  # Apple Silicon (arm64); free for public repos

@@ -27,6 +27,17 @@ _FORMATS = {
 }
 _validate = fastjsonschema.compile(_schema, formats=_FORMATS)
 
+
+def validation_summary(body: object) -> str:
+    """Return protocol guidance without echoing input or validator diagnostics."""
+    message = "Not OpenVIP v1.0 compliant"
+    if isinstance(body, dict):
+        missing = [field for field in _schema["required"] if field not in body]
+        if missing:
+            return f"{message}: missing required fields: {', '.join(missing)}"
+    return message
+
+
 class OpenVIPValidationError(Exception):
     """Raised when a message does not conform to OpenVIP v1.0 schema."""
 

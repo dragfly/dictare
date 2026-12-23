@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import stat
 import sys
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from dictare.tray.app import TrayApp
+import pytest
+from PIL import Image
+
+from dictare.tray.app import TrayApp, _patch_pystray_appindicator
 
 
 def _mock_pystray():
@@ -280,3 +286,52 @@ class TestSetTargets:
         # New poll with same agents, no current specified
         app.set_targets(["alice", "bob"])
         assert app._current_target == "bob"
+
+@pytest.fixture
+def gtk_icon(monkeypatch, tmp_path):
+    """Exercise the Linux patch with no display or native GTK dependency."""
+    class Icon:
+        _icon_valid = False
+        icon = Image.new("RGBA", (2, 2))
+
+        def _remove_fs_icon(self):
+            Path(self._icon_path).unlink()
+            self._icon_path = None
+            self._icon_valid = False
+
+    gtk = SimpleNamespace(GtkIcon=Icon)
+    util = SimpleNamespace(gtk=gtk)
+    monkeypatch.setitem(sys.modules, "pystray", SimpleNamespace(_util=util))
+    monkeypatch.setitem(sys.modules, "pystray._util", util)
+    monkeypatch.setitem(sys.modules, "pystray._util.gtk", gtk)
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    with patch.object(sys, "platform", "linux"):
+        _patch_pystray_appindicator()
+    return Icon()
+
+
+def test_appindicator_creates_private_unique_png(gtk_icon):
+    paths = []
+    for _ in range(2):
+        gtk_icon._update_fs_icon()
+        path = Path(gtk_icon._icon_path)
+        assert gtk_icon._icon_valid
+        assert path.suffix == ".png"
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        with Image.open(path) as image:
+            assert image.format == "PNG"
+            image.load()
+        paths.append(path)
+        gtk_icon._remove_fs_icon()
+        assert not path.exists()
+    assert paths[0] != paths[1]
+
+
+def test_appindicator_removes_partial_png_on_failure(gtk_icon, tmp_path):
+    gtk_icon.icon = MagicMock()
+    gtk_icon.icon.save.side_effect = OSError("write failed")
+    with pytest.raises(OSError, match="write failed"):
+        gtk_icon._update_fs_icon()
+    assert not gtk_icon._icon_valid
+    assert gtk_icon._icon_path is None
+    assert not list(tmp_path.glob("*.png"))

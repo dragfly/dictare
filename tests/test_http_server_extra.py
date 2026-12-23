@@ -303,6 +303,7 @@ class TestSpeechEndpointExtended:
         }
         response = client.post("/openvip/speech", json=body)
         assert response.status_code == 409
+        assert "wrong engine" not in response.text
 
     def test_speech_error_status_returns_400(
         self, client: TestClient, engine: MockEngine
