@@ -29,19 +29,19 @@ permissions:
 
 jobs:
   test-macos-mlx:
-    runs-on: macos-latest  # Apple Silicon (arm64); free for public repos
+    runs-on: macos-latest  # Apple Silicon (arm64)
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
       - name: Install uv
         uses: astral-sh/setup-uv@v4
 
-      - name: Set up Python and install with the mlx extra
+      - name: Install the locked Apple Silicon test environment
         run: |
-          uv venv --python 3.11 --seed .venv
-          echo "VIRTUAL_ENV=$PWD/.venv" >> $GITHUB_ENV
-          echo "$PWD/.venv/bin" >> $GITHUB_PATH
-          .venv/bin/pip install -e ".[dev,mlx]"
+          uv lock --check --python 3.11
+          uv sync --frozen --python 3.11 --extra dev --extra mlx
+          uv pip check --python .venv/bin/python
 
       - name: Smoke-import the mlx stack (catches ABI breaks)
         run: |
@@ -57,5 +57,17 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-whisper-tiny-v1
 
-      - name: Run mlx smoke tests (real whisper-tiny transcription)
-        run: .venv/bin/pytest tests/ -v -m mlx
+      # The hosted runner has aborted in Whisper language detection. Select
+      # the CPU before loading Whisper in the test process. Local tests and
+      # the installed application retain their normal device selection.
+      - name: Run real Whisper Tiny transcription on the MLX CPU backend
+        run: |
+          .venv/bin/python -u - <<'PYTHON'
+          import platform
+          import mlx.core as mx
+          import pytest
+
+          mx.set_default_device(mx.cpu)
+          print("MLX test device:", mx.default_device(), platform.machine(), platform.mac_ver()[0])
+          raise SystemExit(pytest.main(["tests/", "-v", "-m", "mlx"]))
+          PYTHON

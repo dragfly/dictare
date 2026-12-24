@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0rc5] - 2026-12-24
+
+### Security
+- Update the settings UI to SvelteKit 2.70.4 and refresh the two picomatch
+  dependency lines to 2.3.2 and 4.0.7 while retaining Vite 7.
+
+### Maintenance
+- Group compatible Dependabot updates by ecosystem, with separate security updates.
+- Run the hosted Apple Silicon Whisper smoke test on the MLX CPU backend using
+  the frozen dependency set. Keep automatic language detection and transcription.
+
 ## [0.7.0rc4] - 2026-12-23
 
 ### Security

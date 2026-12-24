@@ -48,3 +48,4 @@ def test_mlx_whisper_transcribes() -> None:
         audio, path_or_hf_repo="mlx-community/whisper-tiny"
     )
     assert isinstance(result.get("text"), str)
+    assert result.get("language"), "Whisper must run language detection"
