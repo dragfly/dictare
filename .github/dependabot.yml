@@ -1,31 +1,56 @@
 version: 2
 updates:
-  - package-ecosystem: pip
+  # uv owns both pyproject.toml and uv.lock. Keep hardware-sensitive changes
+  # out of routine groups so they can be tested independently.
+  - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    groups:
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        exclude-patterns: ["mlx*", "torch", "transformers", "huggingface-hub", "numpy", "numba", "scipy", "tiktoken", "tqdm", "sounddevice", "nvidia-*", "ctranslate2"]
+      python-routine:
+        applies-to: version-updates
+        patterns: ["*"]
+        exclude-patterns: ["sounddevice", "nvidia-*", "ctranslate2", "transformers"]
+        update-types: ["minor", "patch"]
+    # Preserve the coordinated MLX pins for version updates. Keep security
+    # updates eligible even when a routine version bump would be ignored.
     ignore:
-      # The macOS `mlx` optional-extra is a hand-frozen, exact-pinned set
-      # (mlx*, torch, scipy, numba, tiktoken, huggingface-hub, tqdm), tested
-      # together on Apple Silicon. CI installs only `.[dev]`, never `.[mlx]`,
-      # so bumps here are untested and ABI-risky. Bump them manually as a
-      # coordinated family. See docs: audio-reconnect-hang-fix predates this,
-      # but the principle is the same — don't auto-bump the frozen mlx stack.
       - dependency-name: "mlx*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "torch"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "scipy"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "numba"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "tiktoken"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "huggingface-hub"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "tqdm"
-      # numpy: the core code is numpy-2-clean (exercised by CI), but the mlx
-      # pin requires 1.x (torch 2.0.1 / numba have no numpy-2 ABI). Block the
-      # major bump; still allow 1.26.x patch/minor.
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
       - dependency-name: "numpy"
         update-types: ["version-update:semver-major"]
+
+  # The settings UI uses pnpm. Keep the existing security-only policy.
+  - package-ecosystem: npm
+    directory: /ui
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      ui-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        # The SvelteKit 3 migration needs a coordinated Vite upgrade.
+        exclude-patterns: ["@sveltejs/kit", "@sveltejs/vite-plugin-svelte", "vite"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -35,3 +60,11 @@ updates:
     labels:
       - dependencies
       - ci
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      actions-routine:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
